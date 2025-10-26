@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Genta Ganteng Resto Kasir</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:sans-serif;display:flex;height:100vh;background:#f4f4f4;}
+
+    /* Login Page */
+    .login-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #d32f2f, #ff9e80);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    
+    .login-form {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      width: 350px;
+      text-align: center;
+    }
+    
+    .login-form h2 {
+      color: #d32f2f;
+      margin-bottom: 25px;
+      font-size: 28px;
+    }
+    
+    .login-form .logo {
+      margin-bottom: 20px;
+      font-size: 50px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background: #d32f2f;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    
+    .login-btn:hover {
+      background: #b71c1c;
+    }
+    
+    .error-message {
+      color: #d32f2f;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    /* Main App Container */
+    .app-container {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: #fff;
+      border-right: 1px solid #ddd;
+      padding: 20px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .sidebar h2 {
+      text-align: center;
+      color: #d32f2f;
+      margin-bottom: 20px;
+    }
+    
+    .sidebar a {
+      padding: 10px;
+      margin: 4px 0;
+      text-decoration: none;
+      color: #333;
+      border-radius: 6px;
+      display: block;
+    }
+    
+    .sidebar a:hover, .sidebar a.active {
+      background: #d32f2f;
+      color: #fff;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 20px;
+      overflow: auto;
+    }
+
+    /* Page Container */
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* Kasir Layout */
+    .kasir-layout {
+      display: flex;
+      height: calc(100vh - 60px);
+    }
+    
+    .menu {
+      flex: 2;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+      overflow-y: auto;
+      background: #fff;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    
+    .menu-card {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      text-align: center;
+      padding-bottom: 10px;
+    }
+    
+    .menu-card img {
+      width: 100%;
+      height: 70px;
+      object-fit: cover;
+      background: #eee;
+    }
+    
+    .menu-card h4 {
+      margin: 5px 0;
+      font-size: 14px;
+    }
+    
+    .menu-card p {
+      font-size: 13px;
+      color: #444;
+      margin-bottom: 6px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .controls button {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 4px;
+      background: #d32f2f;
+      color: #fff;
+      cursor: pointer;
+    }
+    
+    .controls input {
+      width: 40px;
+      text-align: center;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 2px;
+    }
+
+    .cart {
+      flex: 1;
+      background: #fafafa;
+      margin-left: 10px;
+      border-left: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .cart h3 {
+      margin-bottom: 10px;
+    }
+    
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+    }
+    
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    
+    .cart-item span.remove {
+      color: red;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    
+    .total {
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    
+    .cart-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    
+    .cart-buttons button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    
+    .cancel {
+      background: #9e9e9e;
+      color: #fff;
+    }
+    
+    .pay {
+      background: #d32f2f;
+      color: #fff;
+    }
+
+    /* Payment Modal */
+    .payment-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .payment-content {
+      background-color: white;
+      padding: 25px;
+      border-radius: 10px;
+      width: 400px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+    
+    .payment-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    .payment-header h2 {
+      color: #d32f2f;
+      margin-bottom: 10px;
+    }
+    
+    .payment-methods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .payment-method {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .payment-method:hover {
+      border-color: #d32f2f;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .payment-method.selected {
+      border-color: #d32f2f;
+      background-color: #fff8f8;
+    }
+    
+    .payment-method .icon {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    
+    .payment-method .name {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .payment-method .desc {
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .payment-form {
+      display: none;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+    
+    .payment-form.active {
+      display: block;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    
+    .payment-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    
+    .payment-buttons button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    
+    .back-btn {
+      background: #9e9e9e;
+      color: white;
+    }
+    
+    .confirm-btn {
+      background: #d32f2f;
+      color: white;
+    }
+
+    /* Receipt Modal */
+    .receipt-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      z-index: 3000;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .receipt-content {
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 350px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      font-family: 'Courier New', monospace;
+    }
+    
+    .receipt-header {
+      text-align: center;
+      border-bottom: 2px solid #000;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .receipt-header h2 {
+      color: #d32f2f;
+      margin-bottom: 5px;
+      font-size: 18px;
+    }
+    
+    .receipt-header p {
+      font-size: 12px;
+      color: #333;
+      margin: 2px 0;
+    }
+    
+    .receipt-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+    
+    .receipt-details {
+      margin-bottom: 15px;
+    }
+    
+    .receipt-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    
+    .receipt-item-name {
+      flex: 2;
+    }
+    
+    .receipt-item-qty {
+      flex: 1;
+      text-align: center;
+    }
+    
+    .receipt-item-price {
+      flex: 1;
+      text-align: right;
+    }
+    
+    .receipt-total {
+      border-top: 2px dashed #000;
+      padding-top: 10px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    
+    .receipt-payment {
+      margin-top: 15px;
+      border-top: 1px dashed #ccc;
+      padding-top: 10px;
+    }
+    
+    .receipt-footer {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 11px;
+      color: #666;
+      border-top: 1px dashed #ccc;
+      padding-top: 10px;
+    }
+    
+    .receipt-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .receipt-buttons button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: sans-serif;
+    }
+    
+    .print-btn {
+      background: #4CAF50;
+      color: white;
+    }
+    
+    .close-btn {
+      background: #f44336;
+      color: white;
+    }
+
+    /* History Page */
+    .history-container {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .history-header h2 {
+      color: #d32f2f;
+    }
+    
+    .clear-history-btn {
+      padding: 8px 15px;
+      background: #f44336;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    
+    .history-table th, .history-table td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    
+    .history-table th {
+      background-color: #f8f8f8;
+      font-weight: bold;
+      color: #333;
+    }
+    
+    .history-table tr:hover {
+      background-color: #f9f9f9;
+    }
+    
+    .history-table .view-receipt {
+      color: #d32f2f;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    
+    .empty-history {
+      text-align: center;
+      padding: 30px;
+      color: #666;
+      font-style: italic;
+    }
+    
+    .history-summary {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f8f8f8;
+      border-radius: 8px;
+    }
+    
+    .summary-item {
+      text-align: center;
+    }
+    
+    .summary-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #d32f2f;
+    }
+    
+    .summary-label {
+      font-size: 14px;
+      color: #666;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Page -->
+  <div id="loginPage" class="login-container">
+    <div class="login-form">
+      <div class="logo">🍽️</div>
+      <h2>Genta Ganteng Resto</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Masukkan username" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Masukkan password" required>
+        </div>
+        <button type="submit" class="login-btn">LOGIN</button>
+        <div id="errorMessage" class="error-message"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="mainApp" class="app-container" style="display: none;">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h2>Genta Ganteng Resto</h2>
+      <a href="#" class="nav-link active" data-page="kasir">💰 Kasir</a>
+      <a href="#" class="nav-link" data-page="dashboard">📊 Dashboard</a>
+      <a href="#" class="nav-link" data-page="history">📋 History</a>
+      <a href="#" class="nav-link" data-page="laporan">📑 Laporan</a>
+      <a href="#" id="logoutBtn">🚪 Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Kasir Page -->
+      <div id="kasir" class="page active">
+        <div class="kasir-layout">
+          <div class="menu" id="menuGrid"></div>
+          <div class="cart">
+            <h3>Keranjang</h3>
+            <div class="cart-items" id="cartItems"></div>
+            <div class="total">Total: Rp<span id="total">0</span></div>
+            <div class="cart-buttons">
+              <button class="cancel" id="cancelBtn">BATAL</button>
+              <button class="pay" id="payBtn">BAYAR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Dashboard Page -->
+      <div id="dashboard" class="page">
+        <h2>Dashboard</h2>
+        <p>Konten dashboard...</p>
+      </div>
+      
+      <!-- History Page -->
+      <div id="history" class="page">
+        <div class="history-container">
+          <div class="history-header">
+            <h2>History Pembelian</h2>
+            <button class="clear-history-btn" id="clearHistoryBtn">Hapus History</button>
+          </div>
+          
+          <div id="historyContent">
+            <!-- History content will be inserted here -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- Laporan Page -->
+      <div id="laporan" class="page">
+        <h2>Laporan</h2>
+        <p>Isi laporan...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="paymentModal" class="payment-modal">
+    <div class="payment-content">
+      <div class="payment-header">
+        <h2>Pilih Metode Pembayaran</h2>
+        <p>Total: Rp<span id="paymentTotal">0</span></p>
+      </div>
+      
+      <div class="payment-methods">
+        <div class="payment-method" data-method="cash">
+          <div class="icon">💵</div>
+          <div class="name">Tunai</div>
+          <div class="desc">Bayar dengan uang tunai</div>
+        </div>
+        
+        <div class="payment-method" data-method="gopay">
+          <div class="icon">📱</div>
+          <div class="name">GoPay</div>
+          <div class="desc">Scan QR GoPay</div>
+        </div>
+        
+        <div class="payment-method" data-method="ovo">
+          <div class="icon">📱</div>
+          <div class="name">OVO</div>
+          <div class="desc">Scan QR OVO</div>
+        </div>
+        
+        <div class="payment-method" data-method="dana">
+          <div class="icon">📱</div>
+          <div class="name">DANA</div>
+          <div class="desc">Scan QR DANA</div>
+        </div>
+        
+        <div class="payment-method" data-method="shopeepay">
+          <div class="icon">📱</div>
+          <div class="name">ShopeePay</div>
+          <div class="desc">Scan QR ShopeePay</div>
+        </div>
+        
+        <div class="payment-method" data-method="card">
+          <div class="icon">💳</div>
+          <div class="name">Kartu</div>
+          <div class="desc">Debit/Kredit</div>
+        </div>
+      </div>
+      
+      <!-- Cash Payment Form -->
+      <div class="payment-form" id="cashForm">
+        <div class="form-group">
+          <label for="cashAmount">Jumlah Uang</label>
+          <input type="number" id="cashAmount" placeholder="Masukkan jumlah uang">
+        </div>
+      </div>
+      
+      <!-- E-Wallet Payment Form -->
+      <div class="payment-form" id="ewalletForm">
+        <div class="form-group">
+          <label for="ewalletPhone">Nomor HP</label>
+          <input type="tel" id="ewalletPhone" placeholder="Masukkan nomor HP">
+        </div>
+        <div class="form-group">
+          <label>Scan QR Code</label>
+          <div style="background: #f5f5f5; height: 150px; display: flex; align-items: center; justify-content: center; border-radius: 6px; margin-top: 5px;">
+            <span style="color: #666;">QR Code akan muncul di sini</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Card Payment Form -->
+      <div class="payment-form" id="cardForm">
+        <div class="form-group">
+          <label for="cardNumber">Nomor Kartu</label>
+          <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456">
+        </div>
+        <div class="form-group">
+          <label for="cardExpiry">Masa Berlaku</label>
+          <input type="text" id="cardExpiry" placeholder="MM/YY">
+        </div>
+        <div class="form-group">
+          <label for="cardCvv">CVV</label>
+          <input type="text" id="cardCvv" placeholder="123">
+        </div>
+      </div>
+      
+      <div class="payment-buttons">
+        <button class="back-btn" id="backPaymentBtn">KEMBALI</button>
+        <button class="confirm-btn" id="confirmPaymentBtn">KONFIRMASI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receiptModal" class="receipt-modal">
+    <div class="receipt-content">
+      <div class="receipt-header">
+        <h2>GENTA GANTENG RESTO</h2>
+        <p>Jl. Raya No. 123, Jakarta</p>
+        <p>Telp: (021) 12345678</p>
+      </div>
+      
+      <div class="receipt-info">
+        <span>No. Struk:</span>
+        <span id="receiptNumber">#TRX001</span>
+      </div>
+      <div class="receipt-info">
+        <span>Tanggal:</span>
+        <span id="receiptDate"></span>
+      </div>
+      <div class="receipt-info">
+        <span>Kasir:</span>
+        <span>Admin</span>
+      </div>
+      
+      <div class="receipt-details" id="receiptDetails">
+        <!-- Receipt items will be inserted here -->
+      </div>
+      
+      <div class="receipt-total">
+        <div class="receipt-item">
+          <span>TOTAL</span>
+          <span id="receiptTotal">Rp0</span>
+        </div>
+      </div>
+      
+      <div class="receipt-payment">
+        <div class="receipt-item">
+          <span>Metode Pembayaran:</span>
+          <span id="receiptPaymentMethod">-</span>
+        </div>
+        <div class="receipt-item" id="receiptCashRow" style="display: none;">
+          <span>Tunai</span>
+          <span id="receiptCash">Rp0</span>
+        </div>
+        <div class="receipt-item" id="receiptChangeRow" style="display: none;">
+          <span>Kembalian</span>
+          <span id="receiptChange">Rp0</span>
+        </div>
+      </div>
+      
+      <div class="receipt-footer">
+        <p>Terima kasih atas kunjungan Anda!</p>
+        <p>Barang yang sudah dibeli tidak dapat dikembalikan</p>
+      </div>
+      
+      <div class="receipt-buttons">
+        <button class="print-btn" id="printBtn">CETAK</button>
+        <button class="close-btn" id="closeReceiptBtn">TUTUP</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Menu data
+  const menuData = [
+    {name:"Nasi Goreng",price:20000,img:"https://asset.kompas.com/crops/VcgvggZKE2VHqIAUp1pyHFXXYCs=/202x66:1000x599/1200x800/data/photo/2023/05/07/6456a450d2edd.jpg"},
+    {name:"Mie Ayam",price:15000,img:"https://static.promediateknologi.id/crop/0x0:0x0/0x0/webp/photo/p2/255/2024/10/07/asal_usul_mie_ayam_01_0ace759bee-1032906306.jpg"},
+    {name:"Ayam Goreng",price:25000,img:"https://assets.unileversolutions.com/v1/124411200.png"},
+    {name:"Bakso",price:18000,img:"https://awsimages.detik.net.id/community/media/visual/2019/08/12/dca21bf3-923c-486f-bc2e-a3dcd759b1df_43.jpeg?w=600&q=90"},
+    {name:"Sate Ayam",price:22000,img:"https://www.dapurkobe.co.id/wp-content/uploads/sate-ayam.jpg"},
+    {name:"Rendang",price:30000,img:"https://rajominang.id/blog/uploads/images/202407/image_750x_66825d6c67460.jpg"},
+    {name:"Nasi Uduk",price:22000,img:"https://i.gojekapi.com/darkroom/gofood-indonesia/v2/images/uploads/00daebca-e73d-496d-811b-0c85a6dbbbd0_Go-Biz_20210721_231603.jpeg"},
+    {name:"Pisang Goreng",price:12000,img:"https://d1vbn70lmn1nqe.cloudfront.net/prod/wp-content/uploads/2022/11/15080337/jadi-camilan-favorit-ini-kalori-pisang-goreng-yang-perlu-diketahui-halodoc.jpg.webp"},
+    {name:"Siomay",price:18000,img:"https://d1vbn70lmn1nqe.cloudfront.net/prod/wp-content/uploads/2023/07/24025408/X-Resep-Siomay-yang-Enak-dan-Empuk-Mudah-Dibuat-.jpg.webp"},
+    {name:"Martabak Manis",price:25000,img:"https://www.pastisania.com/storage/app/media/posts/martabak%20manis.jpg"},
+    {name:"Roti Bakar",price:15000,img:"https://www.tokomesin.com/wp-content/uploads/2017/09/cara-membuat-roti-bakar-tokomesin6.jpg"},
+    {name:"Pempek",price:20000,img:"https://thumb.viva.id/vivabanyuwangi/665x374/2025/05/15/682605f914edd-ilustrasi-pempek-enak-yang-tetap-gurih-walau-tanpa-ikan_banyuwangi.jpg"},
+    {name:"Tahu Gejrot",price:12000,img:"https://awsimages.detik.net.id/community/media/visual/2024/05/01/resep-tahu-gejrot_43.jpeg?w=600&q=90"},
+    {name:"Nasi Padang",price:28000,img:"https://rajominang.id/blog/uploads/images/202411/image_750x_6741da98d3457.jpg"},
+    {name:"Sop Buntut",price:35000,img:"https://img-global.cpcdn.com/recipes/b6a4d58ebcf48674/1200x630cq80/photo.jpg"},
+    {name:"Es Teh",price:5000,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTITbZ3Tl7iieoecTVwLkaeLieyqPzLZ_BzNA&s"},
+    {name:"Es Jeruk",price:7000,img:"https://i.gojekapi.com/darkroom/gofood-indonesia/v2/images/uploads/17496391-548d-48bb-bba1-df7404bffe6a_Go-Biz_20220124_165449.jpeg"},
+    {name:"Kopi",price:12000,img:"https://assets-pergikuliner.com/z3NPlL8bS4TA0HSIhxm3hewb9xU=/fit-in/1366x768/smart/filters:no_upscale()/https://assets-pergikuliner.com/uploads/bootsy/image/21483/kopi_tangerng.jpeg"},
+    {name:"Teh Panas",price:5000,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNyIyXFkGPpjwPN_FukMImsZpOcURCsWFJMQ&s"},
+    {name:"Jus Alpukat",price:15000,img:"https://www.topwisata.info/wp-content/uploads/2022/05/Jus-Alpukat-1.jpg"},
+    {name:"Jus Mangga",price:15000,img:"https://cdn1-production-images-kly.akamaized.net/97-2S_N60-N9POrmQ-3cEd96cuQ=/0x366:4990x3178/1200x675/filters:quality(75):strip_icc():format(jpeg)/kly-media-production/medias/2952663/original/065258500_1572335694-2019-10-29.jpg"},
+    {name:"Jus Jeruk",price:12000,img:"https://i.gojekapi.com/darkroom/gofood-indonesia/v2/images/uploads/bf665128-a327-41e8-8421-3db06b6db393_Go-Biz_20210411_111905.jpeg"},
+    {name:"Soda Gembira",price:10000,img:"https://i.gojekapi.com/darkroom/gofood-indonesia/v2/images/uploads/415aa462-3f4b-4f5f-bfcc-d5d6e51789db_Go-Biz_20201027_184842.jpeg"},
+    {name:"Milkshake Cokelat",price:18000,img:"https://www.dapurkintamani.com/wp-content/uploads/2021/06/oreo-milkshake.webp"},
+    {name:"Milkshake Vanilla",price:18000,img:"https://i.pinimg.com/originals/28/1d/36/281d36a12b05ba27ee6824543acef855.jpg"},
+    {name:"Air Biasa",price:5000,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTITbZ3Tl7iieoecTVwLkaeLieyqPzLZ_BzNA&s"},
+    {name:"Teh Tarik",price:10000,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMk_Lj48S0V_1_ES_SLhR4yNiaYw-GV1Xm2Q&s"},
+    {name:"Es Kopi Susu",price:15000,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVasCPwL7EHBpxsXXHL3UDnKh9gQdxckkrSA&s"},
+    {name:"Chocolate Frappe",price:18000,img:"https://pointcoffee.id/wp-content/uploads/2023/08/500x500_PC-PRODUCT-19.jpg"},
+    {name:"Green Tea Latte",price:20000,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQuOdh52PFhpPHEjzkY3l12cd6pDODHU03UoQ&s"},
+  ];
+
+  // Order data
+  let orderData = {};
+  let selectedPaymentMethod = '';
+  let totalAmount = 0;
+  let currentReceiptData = {};
+
+  // DOM Elements
+  let menuGrid, cartItems, totalSpan;
+
+  // Initialize app
+  document.addEventListener('DOMContentLoaded', function() {
+    // Login form event
+    document.getElementById('loginForm').addEventListener('submit', handleLogin);
+    
+    // Navigation links
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', handleNavigation);
+    });
+    
+    // Logout button
+    document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+    
+    // Cart buttons
+    document.getElementById('cancelBtn').addEventListener('click', resetCart);
+    document.getElementById('payBtn').addEventListener('click', handlePayment);
+    
+    // Payment buttons
+    document.getElementById('backPaymentBtn').addEventListener('click', closePaymentModal);
+    document.getElementById('confirmPaymentBtn').addEventListener('click', confirmPayment);
+    
+    // Receipt buttons
+    document.getElementById('printBtn').addEventListener('click', printReceipt);
+    document.getElementById('closeReceiptBtn').addEventListener('click', closeReceipt);
+    
+    // Payment method selection
+    document.querySelectorAll('.payment-method').forEach(method => {
+      method.addEventListener('click', selectPaymentMethod);
+    });
+    
+    // Clear history button
+    document.getElementById('clearHistoryBtn').addEventListener('click', clearHistory);
+  });
+
+  // Handle login
+  function handleLogin(e) {
+    e.preventDefault();
+    
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const errorMessage = document.getElementById('errorMessage');
+    
+    // Simple validation (in a real app, this should be done server-side)
+    if (username === 'admin' && password === 'admin123') {
+      // Hide login page and show main app
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'flex';
+      
+      // Clear form
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      errorMessage.textContent = '';
+      
+      // Initialize app
+      initializeApp();
+    } else {
+      errorMessage.textContent = 'Username atau password salah!';
+    }
+  }
+
+  // Initialize app after login
+  function initializeApp() {
+    // Reset order data
+    orderData = {};
+    
+    // Initialize DOM elements
+    menuGrid = document.getElementById("menuGrid");
+    cartItems = document.getElementById("cartItems");
+    totalSpan = document.getElementById("total");
+    
+    // Render menu and cart
+    renderMenu();
+    updateCart();
+    
+    // Load history if on history page
+    if (document.getElementById('history').classList.contains('active')) {
+      loadHistory();
+    }
+  }
+
+  // Handle navigation
+  function handleNavigation(e) {
+    e.preventDefault();
+    
+    const targetPage = this.getAttribute('data-page');
+    
+    // Update active page
+    document.querySelectorAll('.page').forEach(page => {
+      page.classList.remove('active');
+    });
+    document.getElementById(targetPage).classList.add('active');
+    
+    // Update active nav link
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.classList.remove('active');
+    });
+    this.classList.add('active');
+    
+    // Load history if navigating to history page
+    if (targetPage === 'history') {
+      loadHistory();
+    }
+  }
+
+  // Handle logout
+  function handleLogout(e) {
+    e.preventDefault();
+    
+    // Show login page and hide main app
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('mainApp').style.display = 'none';
+    
+    // Reset cart
+    resetCart();
+  }
+
+  // Render menu
+  function renderMenu() {
+    menuGrid.innerHTML = "";
+    
+    menuData.forEach(item => {
+      // Initialize order data if not exists
+      if (!orderData[item.name]) {
+        orderData[item.name] = { qty: 0, price: item.price };
+      }
+      
+      const card = document.createElement("div");
+      card.className = "menu-card";
+      
+      card.innerHTML = `
+        <img src="${item.img}" alt="${item.name}">
+        <h4>${item.name}</h4>
+        <p>Rp${item.price.toLocaleString()}</p>
+        <div class="controls">
+          <button class="dec-qty" data-name="${item.name}">-</button>
+          <input type="number" class="qty-input" data-name="${item.name}" value="${orderData[item.name].qty}" min="0">
+          <button class="inc-qty" data-name="${item.name}">+</button>
+        </div>
+      `;
+      
+      menuGrid.appendChild(card);
+    });
+    
+    // Add event listeners to controls
+    document.querySelectorAll('.inc-qty').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const name = this.getAttribute('data-name');
+        incQty(name);
+      });
+    });
+    
+    document.querySelectorAll('.dec-qty').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const name = this.getAttribute('data-name');
+        decQty(name);
+      });
+    });
+    
+    document.querySelectorAll('.qty-input').forEach(input => {
+      input.addEventListener('change', function() {
+        const name = this.getAttribute('data-name');
+        const value = this.value;
+        setQty(name, value);
+      });
+    });
+  }
+
+  // Update cart
+  function updateCart() {
+    cartItems.innerHTML = "";
+    let total = 0;
+    
+    for (const [name, item] of Object.entries(orderData)) {
+      if (item.qty > 0) {
+        const div = document.createElement("div");
+        div.className = "cart-item";
+        
+        div.innerHTML = `
+          ${name} x ${item.qty} = Rp${(item.qty * item.price).toLocaleString()} 
+          <span class="remove" data-name="${name}">x</span>
+        `;
+        
+        cartItems.appendChild(div);
+        total += item.qty * item.price;
+      }
+    }
+    
+    totalSpan.textContent = total.toLocaleString();
+    totalAmount = total;
+    
+    // Add event listeners to remove buttons
+    document.querySelectorAll('.remove').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const name = this.getAttribute('data-name');
+        removeItem(name);
+      });
+    });
+  }
+
+  // Menu functions
+  function incQty(name) {
+    if (orderData[name]) {
+      orderData[name].qty++;
+      renderMenu();
+      updateCart();
+    }
+  }
+
+  function decQty(name) {
+    if (orderData[name] && orderData[name].qty > 0) {
+      orderData[name].qty--;
+      renderMenu();
+      updateCart();
+    }
+  }
+
+  function setQty(name, val) {
+    if (orderData[name]) {
+      let q = parseInt(val) || 0;
+      if (q < 0) q = 0;
+      orderData[name].qty = q;
+      renderMenu();
+      updateCart();
+    }
+  }
+
+  function removeItem(name) {
+    if (orderData[name]) {
+      orderData[name].qty = 0;
+      renderMenu();
+      updateCart();
+    }
+  }
+
+  function resetCart() {
+    for (const name in orderData) {
+      if (orderData[name]) {
+        orderData[name].qty = 0;
+      }
+    }
+    renderMenu();
+    updateCart();
+  }
+
+  // Handle payment
+  function handlePayment() {
+    if (totalAmount === 0) {
+      alert("Keranjang kosong!");
+      return;
+    }
+    
+    // Set total in payment modal
+    document.getElementById('paymentTotal').textContent = totalAmount.toLocaleString();
+    
+    // Show payment modal
+    document.getElementById('paymentModal').style.display = 'flex';
+  }
+
+  // Select payment method
+  function selectPaymentMethod() {
+    // Remove selected class from all methods
+    document.querySelectorAll('.payment-method').forEach(method => {
+      method.classList.remove('selected');
+    });
+    
+    // Hide all forms
+    document.querySelectorAll('.payment-form').forEach(form => {
+      form.classList.remove('active');
+    });
+    
+    // Add selected class to clicked method
+    this.classList.add('selected');
+    
+    // Get selected method
+    selectedPaymentMethod = this.getAttribute('data-method');
+    
+    // Show corresponding form
+    if (selectedPaymentMethod === 'cash') {
+      document.getElementById('cashForm').classList.add('active');
+    } else if (selectedPaymentMethod === 'card') {
+      document.getElementById('cardForm').classList.add('active');
+    } else {
+      document.getElementById('ewalletForm').classList.add('active');
+    }
+  }
+
+  // Close payment modal
+  function closePaymentModal() {
+    document.getElementById('paymentModal').style.display = 'none';
+    selectedPaymentMethod = '';
+  }
+
+  // Confirm payment
+  function confirmPayment() {
+    if (!selectedPaymentMethod) {
+      alert('Silakan pilih metode pembayaran!');
+      return;
+    }
+    
+    // Validate form based on payment method
+    if (selectedPaymentMethod === 'cash') {
+      const cashAmount = parseInt(document.getElementById('cashAmount').value) || 0;
+      if (cashAmount < totalAmount) {
+        alert('Jumlah uang tidak mencukupi!');
+        return;
+      }
+    } else if (selectedPaymentMethod === 'card') {
+      const cardNumber = document.getElementById('cardNumber').value;
+      const cardExpiry = document.getElementById('cardExpiry').value;
+      const cardCvv = document.getElementById('cardCvv').value;
+      
+      if (!cardNumber || !cardExpiry || !cardCvv) {
+        alert('Silakan lengkapi data kartu!');
+        return;
+      }
+    } else {
+      const ewalletPhone = document.getElementById('ewalletPhone').value;
+      if (!ewalletPhone) {
+        alert('Silakan masukkan nomor HP!');
+        return;
+      }
+    }
+    
+    // Close payment modal and show receipt
+    closePaymentModal();
+    showReceipt();
+  }
+
+  // Show receipt
+  function showReceipt() {
+    const receiptDetails = document.getElementById('receiptDetails');
+    const receiptDate = document.getElementById('receiptDate');
+    const receiptNumber = document.getElementById('receiptNumber');
+    const receiptTotal = document.getElementById('receiptTotal');
+    const receiptPaymentMethod = document.getElementById('receiptPaymentMethod');
+    const receiptCash = document.getElementById('receiptCash');
+    const receiptChange = document.getElementById('receiptChange');
+    const receiptCashRow = document.getElementById('receiptCashRow');
+    const receiptChangeRow = document.getElementById('receiptChangeRow');
+    
+    // Clear previous receipt
+    receiptDetails.innerHTML = '';
+    
+    // Create receipt data object
+    currentReceiptData = {
+      items: [],
+      total: 0,
+      paymentMethod: selectedPaymentMethod,
+      date: new Date(),
+      receiptNumber: ''
+    };
+    
+    // Add receipt header with table
+    const headerRow = document.createElement('div');
+    headerRow.style.display = 'flex';
+    headerRow.style.fontWeight = 'bold';
+    headerRow.style.borderBottom = '1px dashed #ccc';
+    headerRow.style.paddingBottom = '5px';
+    headerRow.style.marginBottom = '5px';
+    headerRow.innerHTML = `
+      <div class="receipt-item-name">MENU</div>
+      <div class="receipt-item-qty">QTY</div>
+      <div class="receipt-item-price">HARGA</div>
+    `;
+    receiptDetails.appendChild(headerRow);
+    
+    // Add receipt items
+    let total = 0;
+    for (const [name, item] of Object.entries(orderData)) {
+      if (item.qty > 0) {
+        const itemTotal = item.qty * item.price;
+        total += itemTotal;
+        
+        // Add to receipt data
+        currentReceiptData.items.push({
+          name: name,
+          qty: item.qty,
+          price: item.price,
+          total: itemTotal
+        });
+        
+        const receiptItem = document.createElement('div');
+        receiptItem.className = 'receipt-item';
+        receiptItem.style.display = 'flex';
+        receiptItem.innerHTML = `
+          <div class="receipt-item-name">${name}</div>
+          <div class="receipt-item-qty">${item.qty}</div>
+          <div class="receipt-item-price">Rp${itemTotal.toLocaleString()}</div>
+        `;
+        receiptDetails.appendChild(receiptItem);
+      }
+    }
+    
+    // Set receipt info
+    const now = new Date();
+    receiptDate.textContent = now.toLocaleDateString('id-ID') + ' ' + now.toLocaleTimeString('id-ID');
+    
+    // Generate random receipt number
+    const randomNum = Math.floor(1000 + Math.random() * 9000);
+    const receiptNum = `#TRX${randomNum}`;
+    receiptNumber.textContent = receiptNum;
+    
+    // Update receipt data
+    currentReceiptData.total = total;
+    currentReceiptData.receiptNumber = receiptNum;
+    currentReceiptData.date = now;
+    
+    // Set total
+    receiptTotal.textContent = `Rp${total.toLocaleString()}`;
+    
+    // Set payment method
+    let paymentMethodName = '';
+    if (selectedPaymentMethod === 'cash') {
+      paymentMethodName = 'Tunai';
+      
+      // Show cash and change rows
+      receiptCashRow.style.display = 'flex';
+      receiptChangeRow.style.display = 'flex';
+      
+      // Calculate cash and change
+      const cashAmount = parseInt(document.getElementById('cashAmount').value) || 0;
+      const changeAmount = cashAmount - total;
+      
+      receiptCash.textContent = `Rp${cashAmount.toLocaleString()}`;
+      receiptChange.textContent = `Rp${changeAmount.toLocaleString()}`;
+      
+      // Update receipt data
+      currentReceiptData.cashAmount = cashAmount;
+      currentReceiptData.changeAmount = changeAmount;
+    } else if (selectedPaymentMethod === 'gopay') {
+      paymentMethodName = 'GoPay';
+      receiptCashRow.style.display = 'none';
+      receiptChangeRow.style.display = 'none';
+    } else if (selectedPaymentMethod === 'ovo') {
+      paymentMethodName = 'OVO';
+      receiptCashRow.style.display = 'none';
+      receiptChangeRow.style.display = 'none';
+    } else if (selectedPaymentMethod === 'dana') {
+      paymentMethodName = 'DANA';
+      receiptCashRow.style.display = 'none';
+      receiptChangeRow.style.display = 'none';
+    } else if (selectedPaymentMethod === 'shopeepay') {
+      paymentMethodName = 'ShopeePay';
+      receiptCashRow.style.display = 'none';
+      receiptChangeRow.style.display = 'none';
+    } else if (selectedPaymentMethod === 'card') {
+      paymentMethodName = 'Kartu Debit/Kredit';
+      receiptCashRow.style.display = 'none';
+      receiptChangeRow.style.display = 'none';
+    }
+    
+    currentReceiptData.paymentMethodName = paymentMethodName;
+    receiptPaymentMethod.textContent = paymentMethodName;
+    
+    // Show modal
+    document.getElementById('receiptModal').style.display = 'flex';
+  }
+
+  // Print receipt (simulation)
+  function printReceipt() {
+    alert('Struk sedang dicetak...');
+    // In a real app, this would trigger the browser's print dialog
+    // window.print();
+  }
+
+  // Close receipt
+  function closeReceipt() {
+    // Save receipt to history
+    saveToHistory(currentReceiptData);
+    
+    // Close modal and reset cart
+    document.getElementById('receiptModal').style.display = 'none';
+    resetCart();
+  }
+
+  // Save receipt to history
+  function saveToHistory(receiptData) {
+    // Get existing history or initialize empty array
+    let history = JSON.parse(localStorage.getItem('gentaHistory') || '[]');
+    
+    // Add new receipt to history
+    history.push(receiptData);
+    
+    // Save back to localStorage
+    localStorage.setItem('gentaHistory', JSON.stringify(history));
+  }
+
+  // Load history
+  function loadHistory() {
+    const historyContent = document.getElementById('historyContent');
+    const history = JSON.parse(localStorage.getItem('gentaHistory') || '[]');
+    
+    // Clear current content
+    historyContent.innerHTML = '';
+    
+    if (history.length === 0) {
+      // Show empty history message
+      historyContent.innerHTML = '<div class="empty-history">Belum ada riwayat pembelian</div>';
+      return;
+    }
+    
+    // Create history table
+    const table = document.createElement('table');
+    table.className = 'history-table';
+    
+    // Create table header
+    const thead = document.createElement('thead');
+    thead.innerHTML = `
+      <tr>
+        <th>No. Struk</th>
+        <th>Tanggal</th>
+        <th>Total</th>
+        <th>Metode Pembayaran</th>
+        <th>Aksi</th>
+      </tr>
+    `;
+    table.appendChild(thead);
+    
+    // Create table body
+    const tbody = document.createElement('tbody');
+    
+    // Calculate summary
+    let totalTransactions = history.length;
+    let totalRevenue = 0;
+    
+    // Add rows to table
+    history.forEach((receipt, index) => {
+      totalRevenue += receipt.total;
+      
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${receipt.receiptNumber}</td>
+        <td>${new Date(receipt.date).toLocaleString('id-ID')}</td>
+        <td>Rp${receipt.total.toLocaleString()}</td>
+        <td>${receipt.paymentMethodName}</td>
+        <td><span class="view-receipt" data-index="${index}">Lihat Struk</span></td>
+      `;
+      tbody.appendChild(row);
+    });
+    
+    table.appendChild(tbody);
+    historyContent.appendChild(table);
+    
+    // Create summary section
+    const summary = document.createElement('div');
+    summary.className = 'history-summary';
+    summary.innerHTML = `
+      <div class="summary-item">
+        <div class="summary-value">${totalTransactions}</div>
+        <div class="summary-label">Total Transaksi</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value">Rp${totalRevenue.toLocaleString()}</div>
+        <div class="summary-label">Total Pendapatan</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value">Rp${Math.round(totalRevenue / totalTransactions).toLocaleString()}</div>
+        <div class="summary-label">Rata-rata</div>
+      </div>
+    `;
+    historyContent.appendChild(summary);
+    
+    // Add event listeners to view receipt buttons
+    document.querySelectorAll('.view-receipt').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const index = this.getAttribute('data-index');
+        viewHistoryReceipt(index);
+      });
+    });
+  }
+
+  // View history receipt
+  function viewHistoryReceipt(index) {
+    const history = JSON.parse(localStorage.getItem('gentaHistory') || '[]');
+    const receipt = history[index];
+    
+    if (!receipt) {
+      alert('Data struk tidak ditemukan!');
+      return;
+    }
+    
+    // Populate receipt modal with history data
+    const receiptDetails = document.getElementById('receiptDetails');
+    const receiptDate = document.getElementById('receiptDate');
+    const receiptNumber = document.getElementById('receiptNumber');
+    const receiptTotal = document.getElementById('receiptTotal');
+    const receiptPaymentMethod = document.getElementById('receiptPaymentMethod');
+    const receiptCash = document.getElementById('receiptCash');
+    const receiptChange = document.getElementById('receiptChange');
+    const receiptCashRow = document.getElementById('receiptCashRow');
+    const receiptChangeRow = document.getElementById('receiptChangeRow');
+    
+    // Clear previous receipt
+    receiptDetails.innerHTML = '';
+    
+    // Add receipt header with table
+    const headerRow = document.createElement('div');
+    headerRow.style.display = 'flex';
+    headerRow.style.fontWeight = 'bold';
+    headerRow.style.borderBottom = '1px dashed #ccc';
+    headerRow.style.paddingBottom = '5px';
+    headerRow.style.marginBottom = '5px';
+    headerRow.innerHTML = `
+      <div class="receipt-item-name">MENU</div>
+      <div class="receipt-item-qty">QTY</div>
+      <div class="receipt-item-price">HARGA</div>
+    `;
+    receiptDetails.appendChild(headerRow);
+    
+    // Add receipt items
+    receipt.items.forEach(item => {
+      const receiptItem = document.createElement('div');
+      receiptItem.className = 'receipt-item';
+      receiptItem.style.display = 'flex';
+      receiptItem.innerHTML = `
+        <div class="receipt-item-name">${item.name}</div>
+        <div class="receipt-item-qty">${item.qty}</div>
+        <div class="receipt-item-price">Rp${item.total.toLocaleString()}</div>
+      `;
+      receiptDetails.appendChild(receiptItem);
+    });
+    
+    // Set receipt info
+    receiptDate.textContent = new Date(receipt.date).toLocaleDateString('id-ID') + ' ' + new Date(receipt.date).toLocaleTimeString('id-ID');
+    receiptNumber.textContent = receipt.receiptNumber;
+    receiptTotal.textContent = `Rp${receipt.total.toLocaleString()}`;
+    receiptPaymentMethod.textContent = receipt.paymentMethodName;
+    
+    // Show/hide cash and change rows based on payment method
+    if (receipt.paymentMethod === 'cash') {
+      receiptCashRow.style.display = 'flex';
+      receiptChangeRow.style.display = 'flex';
+      receiptCash.textContent = `Rp${receipt.cashAmount.toLocaleString()}`;
+      receiptChange.textContent = `Rp${receipt.changeAmount.toLocaleString()}`;
+    } else {
+      receiptCashRow.style.display = 'none';
+      receiptChangeRow.style.display = 'none';
+    }
+    
+    // Show modal
+    document.getElementById('receiptModal').style.display = 'flex';
+  }
+
+  // Clear history
+  function clearHistory() {
+    if (confirm('Apakah Anda yakin ingin menghapus semua riwayat pembelian?')) {
+      localStorage.removeItem('gentaHistory');
+      loadHistory();
+    }
+  }
+</script>
+</body>
+</html>
